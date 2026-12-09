@@ -1,0 +1,468 @@
+-- =========================================================
+-- DROPMARKETCOL
+-- Base de datos: dropmarketcol_db
+-- Motor: MySQL 8.0.16 o superior
+-- =========================================================
+
+CREATE DATABASE IF NOT EXISTS dropmarketcol_db
+    CHARACTER SET utf8mb4
+    COLLATE utf8mb4_unicode_ci;
+
+USE dropmarketcol_db;
+
+-- =========================================================
+-- 1. ADMINISTRACION
+-- =========================================================
+
+CREATE TABLE rol (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(30) NOT NULL UNIQUE,
+    descripcion VARCHAR(150)
+) ENGINE=InnoDB;
+
+CREATE TABLE sede (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL,
+    ciudad VARCHAR(80) NOT NULL,
+    direccion VARCHAR(180),
+    telefono VARCHAR(20),
+    estado BOOLEAN NOT NULL DEFAULT TRUE
+) ENGINE=InnoDB;
+
+CREATE TABLE usuario (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL,
+    correo VARCHAR(120) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL,
+    estado ENUM('PENDIENTE','ACTIVO','INACTIVO')
+        NOT NULL DEFAULT 'PENDIENTE',
+    rol_id BIGINT NOT NULL,
+    sede_id BIGINT NULL,
+    aprobado_por BIGINT NULL,
+    fecha_creacion DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    fecha_aprobacion DATETIME NULL,
+
+    CONSTRAINT fk_usuario_rol
+        FOREIGN KEY (rol_id) REFERENCES rol(id),
+
+    CONSTRAINT fk_usuario_sede
+        FOREIGN KEY (sede_id) REFERENCES sede(id),
+
+    CONSTRAINT fk_usuario_aprobador
+        FOREIGN KEY (aprobado_por) REFERENCES usuario(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE bodega (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(100) NOT NULL,
+    ciudad VARCHAR(80) NOT NULL,
+    direccion VARCHAR(180),
+    capacidad DECIMAL(12,2),
+    encargado_id BIGINT NULL,
+    sede_id BIGINT NOT NULL,
+    estado BOOLEAN NOT NULL DEFAULT TRUE,
+
+    CONSTRAINT fk_bodega_encargado
+        FOREIGN KEY (encargado_id) REFERENCES usuario(id),
+
+    CONSTRAINT fk_bodega_sede
+        FOREIGN KEY (sede_id) REFERENCES sede(id),
+
+    CONSTRAINT chk_bodega_capacidad
+        CHECK (capacidad IS NULL OR capacidad >= 0)
+) ENGINE=InnoDB;
+
+-- =========================================================
+-- 2. PRODUCTOS Y PROVEEDORES
+-- =========================================================
+
+CREATE TABLE categoria_producto (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(80) NOT NULL UNIQUE,
+    descripcion VARCHAR(200),
+    estado BOOLEAN NOT NULL DEFAULT TRUE
+) ENGINE=InnoDB;
+
+CREATE TABLE producto (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(120) NOT NULL,
+    descripcion TEXT,
+    sku VARCHAR(50) NOT NULL UNIQUE,
+    categoria_id BIGINT NOT NULL,
+    precio_venta DECIMAL(12,2) NOT NULL,
+    modalidad ENUM('PROPIO','DROPSHIPPING','HIBRIDO')
+        NOT NULL,
+    estado BOOLEAN NOT NULL DEFAULT TRUE,
+    fecha_creacion DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_producto_categoria
+        FOREIGN KEY (categoria_id)
+        REFERENCES categoria_producto(id),
+
+    CONSTRAINT chk_producto_precio
+        CHECK (precio_venta >= 0),
+
+    INDEX idx_producto_nombre (nombre),
+    INDEX idx_producto_modalidad (modalidad)
+) ENGINE=InnoDB;
+
+CREATE TABLE proveedor (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    razon_social VARCHAR(150) NOT NULL,
+    nit VARCHAR(30) NOT NULL UNIQUE,
+    contacto VARCHAR(100),
+    correo VARCHAR(120),
+    telefono VARCHAR(25),
+    direccion VARCHAR(180),
+    ciudad VARCHAR(80),
+    estado BOOLEAN NOT NULL DEFAULT TRUE
+) ENGINE=InnoDB;
+
+CREATE TABLE producto_proveedor (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    producto_id BIGINT NOT NULL,
+    proveedor_id BIGINT NOT NULL,
+    sku_proveedor VARCHAR(60),
+    costo_compra DECIMAL(12,2) NOT NULL,
+    stock_informado INT NOT NULL DEFAULT 0,
+    fecha_actualizacion_stock DATETIME NULL,
+    tiempo_entrega_dias INT,
+    estado BOOLEAN NOT NULL DEFAULT TRUE,
+
+    CONSTRAINT fk_pp_producto
+        FOREIGN KEY (producto_id) REFERENCES producto(id),
+
+    CONSTRAINT fk_pp_proveedor
+        FOREIGN KEY (proveedor_id) REFERENCES proveedor(id),
+
+    CONSTRAINT uq_producto_proveedor
+        UNIQUE (producto_id, proveedor_id),
+
+    CONSTRAINT chk_pp_costo
+        CHECK (costo_compra >= 0),
+
+    CONSTRAINT chk_pp_stock
+        CHECK (stock_informado >= 0),
+
+    CONSTRAINT chk_pp_entrega
+        CHECK (tiempo_entrega_dias IS NULL OR tiempo_entrega_dias >= 0)
+) ENGINE=InnoDB;
+
+CREATE TABLE historial_stock_proveedor (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    producto_proveedor_id BIGINT NOT NULL,
+    stock_reportado INT NOT NULL,
+    fecha_reporte DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    observacion VARCHAR(200),
+
+    CONSTRAINT fk_historial_producto_proveedor
+        FOREIGN KEY (producto_proveedor_id)
+        REFERENCES producto_proveedor(id),
+
+    CONSTRAINT chk_historial_stock
+        CHECK (stock_reportado >= 0),
+
+    INDEX idx_historial_fecha (fecha_reporte)
+) ENGINE=InnoDB;
+
+-- =========================================================
+-- 3. INVENTARIO
+-- =========================================================
+
+CREATE TABLE inventario (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    producto_id BIGINT NOT NULL,
+    bodega_id BIGINT NOT NULL,
+    stock_actual INT NOT NULL DEFAULT 0,
+    stock_minimo INT NOT NULL DEFAULT 0,
+    stock_reservado INT NOT NULL DEFAULT 0,
+
+    CONSTRAINT fk_inventario_producto
+        FOREIGN KEY (producto_id) REFERENCES producto(id),
+
+    CONSTRAINT fk_inventario_bodega
+        FOREIGN KEY (bodega_id) REFERENCES bodega(id),
+
+    CONSTRAINT uq_inventario_producto_bodega
+        UNIQUE (producto_id, bodega_id),
+
+    CONSTRAINT chk_inventario_stock
+        CHECK (stock_actual >= 0 AND stock_minimo >= 0
+               AND stock_reservado >= 0
+               AND stock_reservado <= stock_actual)
+) ENGINE=InnoDB;
+
+-- =========================================================
+-- 4. CLIENTES Y PEDIDOS
+-- =========================================================
+
+CREATE TABLE cliente (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(120) NOT NULL,
+    correo VARCHAR(120),
+    telefono VARCHAR(25),
+    direccion VARCHAR(180),
+    ciudad VARCHAR(80),
+    fecha_creacion DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    INDEX idx_cliente_correo (correo),
+    INDEX idx_cliente_nombre (nombre)
+) ENGINE=InnoDB;
+
+CREATE TABLE pedido (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    numero_pedido VARCHAR(30) NOT NULL UNIQUE,
+    cliente_id BIGINT NOT NULL,
+    usuario_id BIGINT NOT NULL,
+    fecha_pedido DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    estado ENUM(
+        'PENDIENTE',
+        'CONFIRMADO',
+        'EN_PROCESO',
+        'DESPACHADO',
+        'ENTREGADO',
+        'CANCELADO'
+    ) NOT NULL DEFAULT 'PENDIENTE',
+    direccion_entrega VARCHAR(180) NOT NULL,
+    ciudad_entrega VARCHAR(80) NOT NULL,
+    subtotal DECIMAL(12,2) NOT NULL DEFAULT 0,
+    costo_envio DECIMAL(12,2) NOT NULL DEFAULT 0,
+    total DECIMAL(12,2) NOT NULL DEFAULT 0,
+
+    CONSTRAINT fk_pedido_cliente
+        FOREIGN KEY (cliente_id) REFERENCES cliente(id),
+
+    CONSTRAINT fk_pedido_usuario
+        FOREIGN KEY (usuario_id) REFERENCES usuario(id),
+
+    CONSTRAINT chk_pedido_valores
+        CHECK (subtotal >= 0 AND costo_envio >= 0 AND total >= 0),
+
+    INDEX idx_pedido_fecha (fecha_pedido),
+    INDEX idx_pedido_estado (estado)
+) ENGINE=InnoDB;
+
+CREATE TABLE detalle_pedido (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    pedido_id BIGINT NOT NULL,
+    producto_id BIGINT NOT NULL,
+    cantidad INT NOT NULL,
+    precio_unitario DECIMAL(12,2) NOT NULL,
+    subtotal DECIMAL(12,2) NOT NULL,
+    modalidad_despacho ENUM('PROPIO','PROVEEDOR','MIXTO')
+        NOT NULL,
+
+    CONSTRAINT fk_detalle_pedido
+        FOREIGN KEY (pedido_id) REFERENCES pedido(id),
+
+    CONSTRAINT fk_detalle_producto
+        FOREIGN KEY (producto_id) REFERENCES producto(id),
+
+    CONSTRAINT chk_detalle_cantidad
+        CHECK (cantidad > 0),
+
+    CONSTRAINT chk_detalle_valores
+        CHECK (precio_unitario >= 0 AND subtotal >= 0),
+
+    INDEX idx_detalle_pedido (pedido_id)
+) ENGINE=InnoDB;
+
+-- =========================================================
+-- 5. MOVIMIENTOS DE INVENTARIO
+-- =========================================================
+
+CREATE TABLE movimiento (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    producto_id BIGINT NOT NULL,
+    bodega_origen_id BIGINT NULL,
+    bodega_destino_id BIGINT NULL,
+    usuario_id BIGINT NOT NULL,
+    detalle_pedido_id BIGINT NULL,
+    tipo ENUM('ENTRADA','SALIDA','TRASLADO') NOT NULL,
+    cantidad INT NOT NULL,
+    observacion VARCHAR(250),
+    fecha DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_mov_producto
+        FOREIGN KEY (producto_id) REFERENCES producto(id),
+
+    CONSTRAINT fk_mov_bodega_origen
+        FOREIGN KEY (bodega_origen_id) REFERENCES bodega(id),
+
+    CONSTRAINT fk_mov_bodega_destino
+        FOREIGN KEY (bodega_destino_id) REFERENCES bodega(id),
+
+    CONSTRAINT fk_mov_usuario
+        FOREIGN KEY (usuario_id) REFERENCES usuario(id),
+
+    CONSTRAINT fk_mov_detalle_pedido
+        FOREIGN KEY (detalle_pedido_id) REFERENCES detalle_pedido(id),
+
+    CONSTRAINT chk_mov_cantidad
+        CHECK (cantidad > 0),
+
+    CONSTRAINT chk_mov_bodegas
+        CHECK (
+            (tipo = 'ENTRADA'
+                AND bodega_origen_id IS NULL
+                AND bodega_destino_id IS NOT NULL)
+            OR
+            (tipo = 'SALIDA'
+                AND bodega_origen_id IS NOT NULL
+                AND bodega_destino_id IS NULL)
+            OR
+            (tipo = 'TRASLADO'
+                AND bodega_origen_id IS NOT NULL
+                AND bodega_destino_id IS NOT NULL
+                AND bodega_origen_id <> bodega_destino_id)
+        ),
+
+    INDEX idx_mov_fecha (fecha),
+    INDEX idx_mov_tipo (tipo)
+) ENGINE=InnoDB;
+
+-- =========================================================
+-- 6. DESPACHOS
+-- =========================================================
+
+CREATE TABLE despacho (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    tipo_despacho ENUM('PROPIO','PROVEEDOR') NOT NULL,
+    bodega_id BIGINT NULL,
+    proveedor_id BIGINT NULL,
+    transportadora VARCHAR(80),
+    numero_guia VARCHAR(80),
+    estado ENUM(
+        'PENDIENTE',
+        'SOLICITADO',
+        'PREPARANDO',
+        'DESPACHADO',
+        'ENTREGADO',
+        'CANCELADO'
+    ) NOT NULL DEFAULT 'PENDIENTE',
+    fecha_creacion DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    fecha_despacho DATETIME NULL,
+    fecha_entrega DATETIME NULL,
+
+    CONSTRAINT fk_despacho_bodega
+        FOREIGN KEY (bodega_id) REFERENCES bodega(id),
+
+    CONSTRAINT fk_despacho_proveedor
+        FOREIGN KEY (proveedor_id) REFERENCES proveedor(id),
+
+    CONSTRAINT chk_despacho_origen
+        CHECK (
+            (tipo_despacho = 'PROPIO'
+                AND bodega_id IS NOT NULL
+                AND proveedor_id IS NULL)
+            OR
+            (tipo_despacho = 'PROVEEDOR'
+                AND proveedor_id IS NOT NULL
+                AND bodega_id IS NULL)
+        ),
+
+    INDEX idx_despacho_estado (estado),
+    INDEX idx_despacho_guia (numero_guia)
+) ENGINE=InnoDB;
+
+CREATE TABLE despacho_detalle (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    despacho_id BIGINT NOT NULL,
+    detalle_pedido_id BIGINT NOT NULL,
+    producto_proveedor_id BIGINT NULL,
+    cantidad INT NOT NULL,
+
+    CONSTRAINT fk_dd_despacho
+        FOREIGN KEY (despacho_id) REFERENCES despacho(id),
+
+    CONSTRAINT fk_dd_detalle_pedido
+        FOREIGN KEY (detalle_pedido_id) REFERENCES detalle_pedido(id),
+
+    CONSTRAINT fk_dd_producto_proveedor
+        FOREIGN KEY (producto_proveedor_id)
+        REFERENCES producto_proveedor(id),
+
+    CONSTRAINT chk_dd_cantidad
+        CHECK (cantidad > 0),
+
+    INDEX idx_dd_detalle_pedido (detalle_pedido_id)
+) ENGINE=InnoDB;
+
+-- =========================================================
+-- 7. PAGOS
+-- =========================================================
+
+CREATE TABLE pago (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    pedido_id BIGINT NOT NULL,
+    metodo_pago ENUM(
+        'EFECTIVO',
+        'TRANSFERENCIA',
+        'CONSIGNACION',
+        'TARJETA',
+        'OTRO'
+    ) NOT NULL,
+    valor DECIMAL(12,2) NOT NULL,
+    fecha_pago DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    estado ENUM(
+        'PENDIENTE',
+        'APROBADO',
+        'RECHAZADO',
+        'REEMBOLSADO'
+    ) NOT NULL DEFAULT 'PENDIENTE',
+    referencia_transaccion VARCHAR(100),
+    observacion VARCHAR(250),
+
+    CONSTRAINT fk_pago_pedido
+        FOREIGN KEY (pedido_id) REFERENCES pedido(id),
+
+    CONSTRAINT chk_pago_valor
+        CHECK (valor > 0),
+
+    INDEX idx_pago_fecha (fecha_pago),
+    INDEX idx_pago_estado (estado)
+) ENGINE=InnoDB;
+
+-- =========================================================
+-- 8. AUDITORIA
+-- =========================================================
+
+CREATE TABLE auditoria (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    usuario_id BIGINT NULL,
+    modulo VARCHAR(60) NOT NULL,
+    accion VARCHAR(60) NOT NULL,
+    descripcion TEXT,
+    fecha DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    ip_origen VARCHAR(50),
+
+    CONSTRAINT fk_auditoria_usuario
+        FOREIGN KEY (usuario_id) REFERENCES usuario(id)
+        ON DELETE SET NULL,
+
+    INDEX idx_auditoria_fecha (fecha),
+    INDEX idx_auditoria_modulo (modulo)
+) ENGINE=InnoDB;
+
+-- =========================================================
+-- 9. DATOS INICIALES
+-- =========================================================
+
+INSERT INTO rol (nombre, descripcion) VALUES
+('ADMIN', 'Administrador general del sistema'),
+('EMPLEADO', 'Empleado de una sede de DropMarketCol');
+
+INSERT INTO categoria_producto (nombre, descripcion) VALUES
+('Tecnologia', 'Productos tecnológicos y electrónicos'),
+('Hogar', 'Artículos para el hogar'),
+('Moda', 'Ropa, accesorios y complementos'),
+('Belleza', 'Productos de belleza y cuidado personal'),
+('Deportes', 'Artículos deportivos'),
+('Otros', 'Productos de otras categorías');
+
+-- =========================================================
+-- FIN DEL SCRIPT
+-- =========================================================
+
+SELECT 'Base de datos DropMarketCol creada correctamente'
+AS resultado;

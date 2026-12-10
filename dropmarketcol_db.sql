@@ -466,3 +466,98 @@ INSERT INTO categoria_producto (nombre, descripcion) VALUES
 
 SELECT 'Base de datos DropMarketCol creada correctamente'
 AS resultado;
+
+USE dropmarketcol_db;
+
+DESCRIBE usuario;
+
+SELECT * FROM rol;
+
+SELECT id, nombre, ciudad, estado
+FROM sede;
+
+INSERT INTO sede (nombre, ciudad, direccion, telefono, estado)
+VALUES (
+    'Sede Principal',
+    'Bogotá',
+    'Dirección principal',
+    '3001234567',
+    TRUE
+);
+
+SELECT
+    id,
+    nombre,
+    correo,
+    password,
+    estado,
+    rol_id,
+    sede_id,
+    fecha_creacion
+FROM usuario;
+
+SHOW COLUMNS FROM usuario LIKE 'estado';
+
+ALTER TABLE usuario
+MODIFY COLUMN estado
+ENUM('PENDIENTE', 'ACTIVO', 'INACTIVO', 'RECHAZADO')
+NOT NULL DEFAULT 'PENDIENTE';
+
+SHOW TABLES;
+
+SELECT COUNT(*) AS total_tablas
+FROM information_schema.tables
+WHERE table_schema = 'dropmarketcol_db'
+AND table_type = 'BASE TABLE';
+
+SELECT * FROM rol;
+SELECT * FROM categoria_producto;
+
+USE dropmarketcol_db;
+
+SELECT
+    TABLE_NAME,
+    COLUMN_NAME,
+    CONSTRAINT_NAME,
+    REFERENCED_TABLE_NAME,
+    REFERENCED_COLUMN_NAME
+FROM information_schema.KEY_COLUMN_USAGE
+WHERE TABLE_SCHEMA = 'dropmarketcol_db'
+AND REFERENCED_TABLE_NAME IS NOT NULL
+ORDER BY TABLE_NAME, COLUMN_NAME;
+
+SELECT COUNT(*) AS total_claves_foraneas
+FROM information_schema.KEY_COLUMN_USAGE
+WHERE TABLE_SCHEMA = 'dropmarketcol_db'
+AND REFERENCED_TABLE_NAME IS NOT NULL;
+
+SHOW TABLES;
+
+SELECT
+    id,
+    nombre,
+    correo,
+    estado,
+    rol_id,
+    sede_id
+FROM usuario;
+
+SELECT
+    id,
+    nombre,
+    correo,
+    estado,
+    rol_id,
+    sede_id,
+    password
+FROM usuario
+WHERE correo = 'sergioandrespinto@hotmail.com';
+
+SELECT
+    correo,
+    LEFT(password, 4) AS inicio_hash,
+    LENGTH(password) AS longitud_hash,
+    estado,
+    rol_id
+FROM usuario
+WHERE correo = 'sergioandrespinto@hotmail.com';

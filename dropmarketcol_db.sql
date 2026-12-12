@@ -561,3 +561,57 @@ SELECT
     rol_id
 FROM usuario
 WHERE correo = 'sergioandrespinto@hotmail.com';
+
+SELECT id, nombre, correo, estado
+FROM usuario
+WHERE correo = 'empleado.prueba@dropmarketcol.com';
+
+UPDATE usuario
+SET password = '$2a$10$tGvG7sD48pqf.ZQbxDjoFevAmqm3KIj5Dz/6mBlgSTpg/W32jT21q'
+WHERE correo = 'empleado.prueba@dropmarketcol.com'
+AND estado = 'ACTIVO';
+
+SELECT id, correo, estado
+FROM usuario
+WHERE correo = 'empleado.prueba@dropmarketcol.com';
+
+SELECT
+    id,
+    correo,
+    estado,
+    LENGTH(password) AS longitud_hash
+FROM usuario
+WHERE correo = 'empleado.prueba@dropmarketcol.com';
+
+SELECT
+    u.id,
+    u.nombre,
+    u.correo,
+    u.estado,
+    r.nombre AS rol
+FROM usuario u
+INNER JOIN rol r ON u.rol_id = r.id
+WHERE u.correo = 'sergioandrespinto@hotmail.com';
+
+USE dropmarketcol_db;
+
+SELECT id, correo, estado
+FROM usuario
+WHERE correo = 'empleado.prueba@dropmarketcol.com';
+
+ALTER TABLE movimiento
+ADD COLUMN clave_solicitud VARCHAR(100) NULL;
+
+CREATE UNIQUE INDEX uq_movimiento_clave_solicitud
+ON movimiento (clave_solicitud);
+
+ALTER TABLE movimiento
+ADD COLUMN clave_solicitud VARCHAR(100) NULL;
+
+CREATE UNIQUE INDEX uq_movimiento_clave_solicitud
+ON movimiento (clave_solicitud);
+
+SHOW COLUMNS FROM movimiento LIKE 'clave_solicitud';
+
+SHOW INDEX FROM movimiento
+WHERE Key_name = 'uq_movimiento_clave_solicitud';

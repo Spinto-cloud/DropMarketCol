@@ -31,6 +31,13 @@ public class AdminInitializer {
                 return;
             }
 
+            if (adminPassword == null || adminPassword.isBlank()) {
+                throw new IllegalStateException(
+                        "No se puede crear el administrador inicial: "
+                                + "falta configurar ADMIN_INITIAL_PASSWORD."
+                );
+            }
+
             Rol rolAdmin = rolRepository.findByNombre("ADMIN")
                     .orElseThrow(() -> new IllegalStateException(
                             "No existe el rol ADMIN en la base de datos."

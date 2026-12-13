@@ -45,6 +45,9 @@ public class ProductoProveedor {
     @Column(name = "stock_informado", nullable = false)
     private Integer stockInformado = 0;
 
+    @Column(name = "stock_reservado", nullable = false)
+    private Integer stockReservado = 0;
+
     @Column(name = "fecha_actualizacion_stock")
     private LocalDateTime fechaActualizacionStock;
 

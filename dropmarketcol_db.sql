@@ -1,18 +1,8 @@
--- =========================================================
--- DROPMARKETCOL
--- Base de datos: dropmarketcol_db
--- Motor: MySQL 8.0.16 o superior
--- =========================================================
-
 CREATE DATABASE IF NOT EXISTS dropmarketcol_db
     CHARACTER SET utf8mb4
     COLLATE utf8mb4_unicode_ci;
 
 USE dropmarketcol_db;
-
--- =========================================================
--- 1. ADMINISTRACION
--- =========================================================
 
 CREATE TABLE rol (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
@@ -615,3 +605,377 @@ SHOW COLUMNS FROM movimiento LIKE 'clave_solicitud';
 
 SHOW INDEX FROM movimiento
 WHERE Key_name = 'uq_movimiento_clave_solicitud';
+
+DESCRIBE pedido;
+DESCRIBE detalle_pedido;
+
+DESCRIBE detalle_pedido;
+SHOW CREATE TABLE pedido;
+
+SELECT
+    COLUMN_NAME,
+    COLUMN_TYPE,
+    IS_NULLABLE,
+    COLUMN_DEFAULT
+FROM INFORMATION_SCHEMA.COLUMNS
+WHERE TABLE_SCHEMA = 'dropmarketcol_db'
+AND TABLE_NAME = 'pedido';
+
+SELECT
+    TABLE_NAME,
+    COLUMN_NAME,
+    REFERENCED_TABLE_NAME,
+    REFERENCED_COLUMN_NAME
+FROM INFORMATION_SCHEMA.KEY_COLUMN_USAGE
+WHERE TABLE_SCHEMA = 'dropmarketcol_db'
+AND TABLE_NAME IN ('pedido', 'detalle_pedido')
+AND REFERENCED_TABLE_NAME IS NOT NULL;
+
+SHOW COLUMNS FROM pedido LIKE 'estado';
+
+SHOW CREATE TABLE pedido;
+
+CREATE TABLE abastecimiento_pedido (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+
+    detalle_pedido_id BIGINT NOT NULL,
+
+    tipo_abastecimiento ENUM('PROPIO', 'PROVEEDOR')
+        NOT NULL,
+
+    bodega_id BIGINT NULL,
+
+    proveedor_id BIGINT NULL,
+
+    cantidad INT NOT NULL,
+
+    estado ENUM(
+        'RESERVADO',
+        'SOLICITADO',
+        'CONFIRMADO',
+        'DESPACHADO',
+        'ENTREGADO',
+        'CANCELADO'
+    ) NOT NULL,
+
+    fecha_creacion DATETIME NOT NULL
+        DEFAULT CURRENT_TIMESTAMP,
+
+    fecha_actualizacion DATETIME NULL,
+
+    CONSTRAINT fk_abastecimiento_detalle
+        FOREIGN KEY (detalle_pedido_id)
+        REFERENCES detalle_pedido(id),
+
+    CONSTRAINT fk_abastecimiento_bodega
+        FOREIGN KEY (bodega_id)
+        REFERENCES bodega(id),
+
+    CONSTRAINT fk_abastecimiento_proveedor
+        FOREIGN KEY (proveedor_id)
+        REFERENCES proveedor(id),
+
+    CONSTRAINT chk_abastecimiento_cantidad
+        CHECK (cantidad > 0),
+
+    CONSTRAINT chk_abastecimiento_origen
+        CHECK (
+            (
+                tipo_abastecimiento = 'PROPIO'
+                AND bodega_id IS NOT NULL
+                AND proveedor_id IS NULL
+            )
+            OR
+            (
+                tipo_abastecimiento = 'PROVEEDOR'
+                AND proveedor_id IS NOT NULL
+                AND bodega_id IS NULL
+            )
+        )
+);
+
+ALTER TABLE producto_proveedor
+ADD COLUMN stock_reservado INT NOT NULL DEFAULT 0;
+
+SHOW COLUMNS FROM producto_proveedor;
+
+SELECT stock_reservado
+FROM producto_proveedor
+LIMIT 1;
+
+SELECT
+    id,
+    producto_id,
+    bodega_id,
+    stock_actual,
+    stock_reservado
+FROM inventario;
+
+SELECT
+    id,
+    producto_id,
+    proveedor_id,
+    stock_informado,
+    stock_reservado,
+    estado
+FROM producto_proveedor;
+
+SELECT *
+FROM abastecimiento_pedido;
+
+SELECT
+    id,
+    numero_pedido,
+    estado,
+    subtotal,
+    total
+FROM pedido
+ORDER BY id DESC;
+
+SELECT
+    dp.id AS detalle_id,
+    dp.pedido_id,
+    dp.producto_id,
+    p.nombre AS producto,
+    p.modalidad,
+    dp.cantidad,
+    dp.precio_unitario,
+    dp.subtotal
+FROM detalle_pedido dp
+INNER JOIN producto p ON p.id = dp.producto_id
+WHERE dp.pedido_id = 1;
+
+SELECT
+    id,
+    producto_id,
+    bodega_id,
+    stock_actual,
+    stock_reservado,
+    (stock_actual - stock_reservado) AS stock_disponible
+FROM inventario
+WHERE producto_id = 2;
+
+SELECT *
+FROM abastecimiento_pedido
+WHERE detalle_pedido_id = 1;
+
+SELECT id, numero_pedido, estado
+FROM pedido
+WHERE id = 1;
+
+SELECT
+    id,
+    producto_id,
+    bodega_id,
+    stock_actual,
+    stock_reservado,
+    (stock_actual - stock_reservado) AS stock_disponible
+FROM inventario
+WHERE producto_id = 2;
+
+SELECT
+    id,
+    detalle_pedido_id,
+    tipo_abastecimiento,
+    bodega_id,
+    cantidad,
+    estado
+FROM abastecimiento_pedido
+WHERE detalle_pedido_id = 1;
+
+SELECT
+    id,
+    producto_id,
+    proveedor_id,
+    stock_informado,
+    stock_reservado,
+    estado
+FROM producto_proveedor
+WHERE id = 1;
+
+SELECT *
+FROM historial_stock_proveedor
+WHERE producto_proveedor_id = 1
+ORDER BY id DESC;
+
+SELECT
+    id,
+    nombre,
+    sku,
+    modalidad,
+    estado
+FROM producto;
+
+SELECT id, nombre, estado
+FROM categoria_producto;
+
+SELECT
+    id,
+    producto_id,
+    proveedor_id,
+    stock_informado,
+    stock_reservado,
+    (stock_informado - stock_reservado) AS stock_disponible
+FROM producto_proveedor
+WHERE id = 2;
+
+SELECT
+    id,
+    detalle_pedido_id,
+    tipo_abastecimiento,
+    bodega_id,
+    proveedor_id,
+    cantidad,
+    estado
+FROM abastecimiento_pedido
+WHERE detalle_pedido_id = 3;
+
+SELECT
+    id,
+    producto_id,
+    proveedor_id,
+    stock_informado,
+    stock_reservado,
+    (stock_informado - stock_reservado) AS stock_disponible
+FROM producto_proveedor
+WHERE id = 2;
+
+SELECT
+    id,
+    detalle_pedido_id,
+    tipo_abastecimiento,
+    proveedor_id,
+    cantidad,
+    estado
+FROM abastecimiento_pedido
+WHERE detalle_pedido_id = 3;
+
+SELECT
+    id,
+    producto_id,
+    proveedor_id,
+    stock_informado,
+    stock_reservado,
+    (stock_informado - stock_reservado) AS stock_disponible
+FROM producto_proveedor
+WHERE producto_id = 3
+AND proveedor_id = 2;
+
+SELECT *
+FROM abastecimiento_pedido
+WHERE detalle_pedido_id = 4;
+
+SELECT *
+FROM abastecimiento_pedido
+WHERE id = 3;
+
+SELECT
+    id,
+    stock_informado,
+    stock_reservado,
+    (stock_informado - stock_reservado) AS stock_disponible
+FROM producto_proveedor
+WHERE id = 2;
+
+SELECT *
+FROM abastecimiento_pedido
+WHERE id = 3;
+
+SELECT
+    id,
+    detalle_pedido_id,
+    tipo_abastecimiento,
+    proveedor_id,
+    cantidad,
+    estado,
+    fecha_actualizacion
+FROM abastecimiento_pedido
+WHERE id = 3;
+
+SELECT
+    i.id AS inventario_id,
+    p.id AS producto_id,
+    p.nombre AS producto,
+    p.sku,
+    p.modalidad,
+    b.id AS bodega_id,
+    b.nombre AS bodega,
+    i.stock_actual,
+    i.stock_reservado,
+    (i.stock_actual - i.stock_reservado) AS stock_disponible
+FROM inventario i
+INNER JOIN producto p ON i.producto_id = p.id
+INNER JOIN bodega b ON i.bodega_id = b.id
+WHERE p.estado = 1
+ORDER BY p.nombre;
+
+SELECT
+    id,
+    detalle_pedido_id,
+    tipo_abastecimiento,
+    bodega_id,
+    proveedor_id,
+    cantidad,
+    estado
+FROM abastecimiento_pedido
+WHERE detalle_pedido_id = 5;
+
+SELECT
+    bodega_id,
+    stock_actual,
+    stock_reservado,
+    stock_actual - stock_reservado AS stock_disponible
+FROM inventario
+WHERE producto_id = 2;
+
+SELECT
+    bodega_id,
+    stock_actual,
+    stock_reservado
+FROM inventario
+WHERE producto_id = 2;
+
+SELECT *
+FROM abastecimiento_pedido
+WHERE detalle_pedido_id = 5;
+
+SELECT
+    id,
+    producto_id,
+    bodega_id,
+    stock_actual,
+    stock_reservado,
+    stock_actual - stock_reservado AS stock_disponible
+FROM inventario
+WHERE producto_id = 2;
+
+SELECT
+    id,
+    bodega_id,
+    stock_actual,
+    stock_reservado,
+    stock_actual - stock_reservado AS stock_disponible
+FROM inventario
+WHERE producto_id = 2;
+
+SELECT *
+FROM abastecimiento_pedido
+WHERE detalle_pedido_id = 6;
+
+SELECT
+    bodega_id,
+    stock_actual,
+    stock_reservado,
+    stock_actual - stock_reservado AS stock_disponible
+FROM inventario
+WHERE producto_id = 2;
+
+SELECT
+    id,
+    detalle_pedido_id,
+    tipo_abastecimiento,
+    cantidad,
+    estado,
+    fecha_actualizacion
+FROM abastecimiento_pedido
+WHERE detalle_pedido_id = 6;

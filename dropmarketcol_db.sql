@@ -979,3 +979,64 @@ SELECT
     fecha_actualizacion
 FROM abastecimiento_pedido
 WHERE detalle_pedido_id = 6;
+
+SELECT
+    ap.id,
+    ap.detalle_pedido_id,
+    ap.tipo_abastecimiento,
+    ap.bodega_id,
+    ap.proveedor_id,
+    ap.cantidad,
+    ap.estado,
+    ap.fecha_creacion
+FROM abastecimiento_pedido ap
+INNER JOIN detalle_pedido dp
+    ON ap.detalle_pedido_id = dp.id
+WHERE dp.pedido_id = 7;
+
+SELECT *
+FROM abastecimiento_pedido
+WHERE id = 6;
+
+SELECT
+    ap.id,
+    ap.detalle_pedido_id,
+    ap.tipo_abastecimiento,
+    ap.bodega_id,
+    ap.proveedor_id,
+    ap.cantidad,
+    ap.estado
+FROM abastecimiento_pedido ap
+INNER JOIN detalle_pedido dp
+    ON ap.detalle_pedido_id = dp.id
+WHERE dp.pedido_id = 8;
+
+SELECT
+    id,
+    tipo_abastecimiento,
+    proveedor_id,
+    cantidad,
+    estado
+FROM abastecimiento_pedido
+WHERE id = 9;
+
+SELECT
+    id,
+    stock_actual,
+    stock_reservado
+FROM inventario
+WHERE producto_id = 2;
+
+SELECT
+    id,
+    stock_informado,
+    stock_reservado
+FROM producto_proveedor
+WHERE id = 1;
+
+SELECT
+    id,
+    stock_informado,
+    stock_reservado
+FROM producto_proveedor
+WHERE id = 1;

@@ -302,6 +302,8 @@ El backend estará disponible en:
 
 `http://localhost:8080`
 
+<img width="959" height="503" alt="image" src="https://github.com/user-attachments/assets/f1ccf2c1-58fa-4800-9cc9-9c25abf7a018" />
+
 ### 5. Ejecutar el frontend
 
 1. Abrir la carpeta `frontend` en Visual Studio Code.
@@ -312,6 +314,16 @@ El backend estará disponible en:
 El frontend consume los servicios REST proporcionados por el backend.
 
 ---
+
+<img width="959" height="502" alt="image" src="https://github.com/user-attachments/assets/99d17efa-546d-4d73-a6aa-3bbd9e68e9c8" />
+
+<img width="332" height="149" alt="image" src="https://github.com/user-attachments/assets/b48c6bed-f0c7-4708-9f49-f40df1d2919a" />
+
+<img width="338" height="150" alt="image" src="https://github.com/user-attachments/assets/6fb6ed31-4b8f-4056-984c-4f950fc165b2" />
+
+<img width="338" height="112" alt="image" src="https://github.com/user-attachments/assets/47b1fbdd-682e-42de-90f6-22d0a6dd2f27" />
+
+<img width="959" height="484" alt="image" src="https://github.com/user-attachments/assets/22ec64df-252c-496d-91e7-e9673287a14f" />
 
 ## 📖 Documentación de la API REST
 

@@ -13,7 +13,7 @@ public class OpenApiConfig {
     @Bean
     public OpenAPI customOpenAPI() {
 
-        final String esquemaSeguridad = "basicAuth";
+        final String esquemaSeguridad = "bearerAuth";
 
         return new OpenAPI()
                 .components(new Components()
@@ -21,7 +21,9 @@ public class OpenApiConfig {
                                 esquemaSeguridad,
                                 new SecurityScheme()
                                         .type(SecurityScheme.Type.HTTP)
-                                        .scheme("basic")
+                                        .scheme("bearer")
+                                        .bearerFormat("JWT")
+                                        .description("Ingresa el token JWT generado al iniciar sesión.")
                         )
                 )
                 .addSecurityItem(
@@ -30,4 +32,3 @@ public class OpenApiConfig {
                 );
     }
 }
-

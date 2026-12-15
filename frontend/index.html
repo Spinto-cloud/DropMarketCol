@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DropMarketCol | Sistema administrativo</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+
+  <body>
+    <div class="app-container">
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <h1>DropMarket<span>Col</span></h1>
+          <p>Sistema empresarial de dropshipping</p>
+        </div>
+
+        <nav class="sidebar-nav">
+          <p class="menu-title">PRINCIPAL</p>
+          <button class="menu-item active" data-section="dashboard">
+            <span>▦</span> Dashboard
+          </button>
+
+          <p class="menu-title">GESTIÓN COMERCIAL</p>
+          <button class="menu-item" data-section="productos">
+            <span>▣</span> Productos
+          </button>
+          <button class="menu-item" data-section="categorias">
+            <span>▤</span> Categorías
+          </button>
+          <button class="menu-item" data-section="clientes">
+            <span>♙</span> Clientes
+          </button>
+          <button class="menu-item" data-section="pedidos">
+            <span>▧</span> Pedidos y ventas
+          </button>
+          <button class="menu-item" data-section="pagos">
+            <span>$</span> Pagos
+          </button>
+
+          <p class="menu-title">INVENTARIO Y LOGÍSTICA</p>
+          <button class="menu-item" data-section="inventario">
+            <span>▦</span> Inventario
+          </button>
+          <button class="menu-item" data-section="movimientos">
+            <span>⇄</span> Movimientos
+          </button>
+          <button class="menu-item" data-section="bodegas">
+            <span>▣</span> Bodegas
+          </button>
+          <button class="menu-item" data-section="sedes">
+            <span>⌂</span> Sedes
+          </button>
+          <button class="menu-item" data-section="proveedores">
+            <span>♧</span> Proveedores
+          </button>
+
+          <p class="menu-title">ADMINISTRACIÓN</p>
+          <button class="menu-item" data-section="usuarios">
+            <span>♙</span> Usuarios
+          </button>
+          <button class="menu-item" data-section="auditoria">
+            <span>▤</span> Auditoría
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <p>DropMarketCol © 2026</p>
+          <small>Gestión inteligente</small>
+        </div>
+      </aside>
+
+      <div class="main-container">
+        <header class="topbar">
+          <div>
+            <h2 id="pageTitle">Dashboard</h2>
+            <p>Bienvenido al sistema de gestión de DropMarketCol.</p>
+          </div>
+
+          <div class="user-info">
+            <span class="user-avatar">A</span>
+            <div>
+              <strong id="nombreUsuarioActual">Administrador</strong>
+              <small>Cuenta activa</small>
+            </div>
+            <button type="button" id="btnCerrarSesion" class="btn-danger">
+              Cerrar sesión
+            </button>
+          </div>
+        </header>
+
+        <main class="content">
+          <section id="dashboard" class="page-section active">
+            <div class="dashboard">
+              <article class="card">
+                <h3>Total de pedidos</h3>
+                <p id="totalPedidos">0</p>
+              </article>
+              <article class="card">
+                <h3>Ventas totales</h3>
+                <p id="totalVentas">$0</p>
+              </article>
+              <article class="card">
+                <h3>Productos activos</h3>
+                <p id="productosActivos">0</p>
+              </article>
+              <article class="card">
+                <h3>Proveedores activos</h3>
+                <p id="proveedoresActivos">0</p>
+              </article>
+            </div>
+            <div class="content-section">
+              <h2>Estado del sistema</h2>
+              <p id="estadoConexion">Esperando conexión con el backend...</p>
+              <button id="btnConectar">Consultar dashboard</button>
+            </div>
+          </section>
+
+          <section id="productos" class="page-section">
+            <div class="module-panel">
+              <div class="module-header">
+                <div>
+                  <h2>Gestión de productos</h2>
+                  <p>
+                    Administra los productos comercializados por DropMarketCol.
+                  </p>
+                </div>
+                <button id="btnNuevoProducto" class="btn-primary">
+                  Nuevo producto
+                </button>
+              </div>
+              <div id="mensajeProductos"></div>
+              <div
+                id="formularioProducto"
+                class="form-container"
+                style="display: none"
+              >
+                <h3 id="tituloFormularioProducto">Registrar producto</h3>
+                <form id="formProducto">
+                  <input type="hidden" id="productoId" />
+                  <div class="form-grid">
+                    <div class="form-group">
+                      <label>Nombre</label
+                      ><input type="text" id="productoNombre" required />
+                    </div>
+                    <div class="form-group">
+                      <label>SKU</label
+                      ><input type="text" id="productoSku" required />
+                    </div>
+                    <div class="form-group">
+                      <label>Categoría</label
+                      ><select id="productoCategoria" required></select>
+                    </div>
+                    <div class="form-group">
+                      <label>Precio de venta</label
+                      ><input
+                        type="number"
+                        id="productoPrecio"
+                        min="1"
+                        required
+                      />
+                    </div>
+                    <div class="form-group">
+                      <label>Modalidad</label>
+                      <select id="productoModalidad" required>
+                        <option value="PROPIO">PROPIO</option>
+                        <option value="DROPSHIPPING">DROPSHIPPING</option>
+                        <option value="HIBRIDO">HIBRIDO</option>
+                      </select>
+                    </div>
+                    <div class="form-group">
+                      <label>Estado</label>
+                      <select id="productoEstado">
+                        <option value="true">Activo</option>
+                        <option value="false">Inactivo</option>
+                      </select>
+                    </div>
+                    <div class="form-group form-full">
+                      <label>Descripción</label
+                      ><textarea id="productoDescripcion" rows="3"></textarea>
+                    </div>
+                  </div>
+                  <div class="form-actions">
+                    <button type="submit" class="btn-primary">
+                      Guardar producto
+                    </button>
+                    <button
+                      type="button"
+                      id="btnCancelarProducto"
+                      class="btn-secondary"
+                    >
+                      Cancelar
+                    </button>
+                  </div>
+                </form>
+              </div>
+              <div class="table-container">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Producto</th>
+                      <th>SKU</th>
+                      <th>Categoría</th>
+                      <th>Precio</th>
+                      <th>Modalidad</th>
+                      <th>Estado</th>
+                      <th>Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tablaProductos">
+                    <tr>
+                      <td colspan="8">Selecciona consultar productos.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <br />
+              <button id="btnCargarProductos" class="btn-primary">
+                Consultar productos
+              </button>
+            </div>
+          </section>
+
+          <section id="categorias" class="page-section">
+            <div class="module-panel">
+              <div class="module-header">
+                <div>
+                  <h2>Gestión de categorías</h2>
+                  <p>
+                    Administra las categorías de productos de DropMarketCol.
+                  </p>
+                </div>
+                <button id="btnNuevaCategoria" class="btn-primary">
+                  Nueva categoría
+                </button>
+              </div>
+              <div id="mensajeCategorias"></div>
+              <div
+                id="formularioCategoria"
+                class="form-container"
+                style="display: none"
+              >
+                <h3 id="tituloFormularioCategoria">Registrar categoría</h3>
+                <form id="formCategoria">
+                  <input type="hidden" id="categoriaId" />
+                  <div class="form-grid">
+                    <div class="form-group">
+                      <label>Nombre</label
+                      ><input type="text" id="categoriaNombre" required />
+                    </div>
+                    <div class="form-group">
+                      <label>Estado</label
+                      ><select id="categoriaEstado">
+                        <option value="true">Activa</option>
+                        <option value="false">Inactiva</option>
+                      </select>
+                    </div>
+                    <div class="form-group form-full">
+                      <label>Descripción</label
+                      ><textarea id="categoriaDescripcion" rows="3"></textarea>
+                    </div>
+                  </div>
+                  <div class="form-actions">
+                    <button type="submit" class="btn-primary">
+                      Guardar categoría
+                    </button>
+                    <button
+                      type="button"
+                      id="btnCancelarCategoria"
+                      class="btn-secondary"
+                    >
+                      Cancelar
+                    </button>
+                  </div>
+                </form>
+              </div>
+              <div class="table-container">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Nombre</th>
+                      <th>Descripción</th>
+                      <th>Estado</th>
+                      <th>Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tablaCategorias">
+                    <tr>
+                      <td colspan="5">Selecciona consultar categorías.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <br />
+              <button id="btnCargarCategorias" class="btn-primary">
+                Consultar categorías
+              </button>
+            </div>
+          </section>
+
+          <section id="clientes" class="page-section">
+            <div class="module-panel">
+              <div class="module-header">
+                <div>
+                  <h2>Gestión de clientes</h2>
+                  <p>Administra los clientes registrados en DropMarketCol.</p>
+                </div>
+                <button id="btnNuevoCliente" class="btn-primary">
+                  Nuevo cliente
+                </button>
+              </div>
+              <div id="mensajeClientes"></div>
+              <div
+                id="formularioCliente"
+                class="form-container"
+                style="display: none"
+              >
+                <h3 id="tituloFormularioCliente">Registrar cliente</h3>
+                <form id="formCliente">
+                  <input type="hidden" id="clienteId" />
+                  <div class="form-grid">
+                    <div class="form-group">
+                      <label>Nombre completo</label
+                      ><input type="text" id="clienteNombre" required />
+                    </div>
+                    <div class="form-group">
+                      <label>Correo electrónico</label
+                      ><input type="email" id="clienteCorreo" required />
+                    </div>
+                    <div class="form-group">
+                      <label>Teléfono</label
+                      ><input type="text" id="clienteTelefono" required />
+                    </div>
+                    <div class="form-group">
+                      <label>Ciudad</label
+                      ><input type="text" id="clienteCiudad" required />
+                    </div>
+                    <div class="form-group form-full">
+                      <label>Dirección</label
+                      ><input type="text" id="clienteDireccion" required />
+                    </div>
+                  </div>
+                  <div class="form-actions">
+                    <button type="submit" class="btn-primary">
+                      Guardar cliente
+                    </button>
+                    <button
+                      type="button"
+                      id="btnCancelarCliente"
+                      class="btn-secondary"
+                    >
+                      Cancelar
+                    </button>
+                  </div>
+                </form>
+              </div>
+              <div class="table-container">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Nombre</th>
+                      <th>Correo</th>
+                      <th>Teléfono</th>
+                      <th>Dirección</th>
+                      <th>Ciudad</th>
+                      <th>Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tablaClientes">
+                    <tr>
+                      <td colspan="7">Selecciona consultar clientes.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <br />
+              <button id="btnCargarClientes" class="btn-primary">
+                Consultar clientes
+              </button>
+            </div>
+          </section>
+
+          <section id="pedidos" class="page-section">
+            <div class="module-panel">
+              <div class="module-header">
+                <div>
+                  <h2>Gestión de pedidos y ventas</h2>
+                  <p>
+                    Registra, consulta y administra los pedidos de
+                    DropMarketCol.
+                  </p>
+                </div>
+                <button class="btn-primary" id="btnNuevoPedido">
+                  Nuevo pedido
+                </button>
+              </div>
+              <p id="mensajePedidos"></p>
+              <div class="table-container">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Número de pedido</th>
+                      <th>Cliente</th>
+                      <th>Fecha</th>
+                      <th>Subtotal</th>
+                      <th>Envío</th>
+                      <th>Total</th>
+                      <th>Estado</th>
+                      <th>Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tablaPedidos">
+                    <tr>
+                      <td colspan="9">Selecciona consultar pedidos.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <br />
+              <button class="btn-primary" id="btnCargarPedidos">
+                Consultar pedidos
+              </button>
+            </div>
+            <div
+              class="module-panel"
+              id="formularioPedido"
+              style="display: none; margin-top: 25px"
+            >
+              <h2>Registrar nuevo pedido</h2>
+              <p>Completa los datos del cliente y los productos solicitados.</p>
+              <form id="formPedido">
+                <label>Cliente</label>
+                <select id="pedidoCliente" required>
+                  <option value="">Selecciona un cliente</option>
+                </select>
+                <br /><br />
+                <label>Dirección de entrega</label>
+                <input
+                  type="text"
+                  id="pedidoDireccion"
+                  required
+                  maxlength="180"
+                />
+                <br /><br />
+                <label>Ciudad de entrega</label>
+                <input type="text" id="pedidoCiudad" required maxlength="80" />
+                <br /><br />
+                <label>Costo de envío</label>
+                <input
+                  type="number"
+                  id="pedidoEnvio"
+                  min="0"
+                  step="100"
+                  value="0"
+                  required
+                />
+                <hr style="margin: 25px 0" />
+                <h3>Productos del pedido</h3>
+                <div id="pedidoDetalles"></div>
+                <br />
+                <button
+                  type="button"
+                  class="btn-primary"
+                  id="btnAgregarProducto"
+                >
+                  Agregar producto
+                </button>
+                <br /><br />
+                <h3>Subtotal: <span id="pedidoSubtotal">$ 0</span></h3>
+                <h3>Total: <span id="pedidoTotal">$ 0</span></h3>
+                <br />
+                <button type="submit" class="btn-primary" id="btnGuardarPedido">
+                  Registrar pedido
+                </button>
+                <button
+                  type="button"
+                  class="btn-primary"
+                  id="btnCancelarFormulario"
+                >
+                  Cerrar
+                </button>
+              </form>
+            </div>
+          </section>
+
+          <section id="pagos" class="page-section">
+            <div class="module-panel">
+              <h2>Gestión de pagos</h2>
+              <p>Consulta y administra los pagos de los pedidos.</p>
+              <div id="contenidoPagos"></div>
+            </div>
+          </section>
+
+          <section id="inventario" class="page-section">
+            <div class="module-panel">
+              <h2>Control de inventario</h2>
+              <p>Consulta existencias y movimientos de inventario.</p>
+              <div id="contenidoInventario"></div>
+            </div>
+          </section>
+
+          <section id="movimientos" class="page-section">
+            <div class="module-panel">
+              <h2>Movimientos de inventario</h2>
+              <p>
+                Registra y consulta entradas, salidas y traslados entre bodegas.
+              </p>
+              <div id="contenidoMovimientos"></div>
+            </div>
+          </section>
+
+          <section id="bodegas" class="page-section">
+            <div class="module-panel">
+              <h2>Gestión de bodegas</h2>
+              <p>Administra las bodegas de la empresa.</p>
+              <div id="contenidoBodegas"></div>
+            </div>
+          </section>
+
+          <section id="sedes" class="page-section">
+            <div class="module-panel">
+              <h2>Gestión de sedes</h2>
+              <p>Administra las sedes de DropMarketCol.</p>
+              <div id="contenidoSedes"></div>
+            </div>
+          </section>
+
+          <section id="proveedores" class="page-section">
+            <div class="module-panel">
+              <h2>Gestión de proveedores</h2>
+              <p>Administra proveedores y disponibilidad de productos.</p>
+              <div id="contenidoProveedores"></div>
+            </div>
+          </section>
+
+          <section id="usuarios" class="page-section">
+            <div class="module-panel">
+              <h2>Gestión de usuarios</h2>
+              <p>Administra usuarios, roles y estados de aprobación.</p>
+              <div id="contenidoUsuarios"></div>
+            </div>
+          </section>
+
+          <section id="auditoria" class="page-section">
+            <div class="module-panel">
+              <h2>Registro de auditoría</h2>
+              <p>Consulta las actividades realizadas en el sistema.</p>
+              <div id="contenidoAuditoria"></div>
+            </div>
+          </section>
+        </main>
+
+        <footer class="footer">
+          DropMarketCol © 2026 - Sistema de gestión empresarial
+        </footer>
+      </div>
+    </div>
+
+    <script src="./app.js"></script>
+    <script src="./pedidos.js"></script>
+    <script src="./pagos.js"></script>
+    <script src="./inventario.js"></script>
+    <script src="./movimientos.js"></script>
+    <script src="./bodegas.js"></script>
+    <script src="./sedes.js"></script>
+    <script src="./proveedores.js"></script>
+    <script src="./usuarios.js"></script>
+    <script src="./auditoria.js"></script>
+  </body>
+</html>

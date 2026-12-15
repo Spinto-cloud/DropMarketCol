@@ -1249,3 +1249,13 @@ button:focus-visible {
 
   transform: translateY(-1px);
 }
+
+/* =========================================================
+   CORRECCIÓN: evitar encabezados duplicados en los módulos
+   Los títulos y descripciones principales ya están en index.html.
+   Se oculta únicamente el bloque de texto generado dentro de
+   los contenedores dinámicos; los botones de acción permanecen.
+   ========================================================= */
+.module-panel > [id^="contenido"] > .module-header > div {
+  display: none;
+}
